@@ -55,6 +55,11 @@ def create_app(config_object="app.config.Config"):
 
     app.register_blueprint(panel_bp)
 
+    @app.context_processor
+    def contexto_demo():
+        """Indica a todas las páginas si es la copia de demostración (muestra un aviso)."""
+        return {"modo_demo": app.config.get("MODO_DEMO", False)}
+
     @app.after_request
     def cabeceras_de_seguridad(resp):
         """Agrega cabeceras HTTP de seguridad a todas las respuestas.
@@ -67,6 +72,9 @@ def create_app(config_object="app.config.Config"):
         - Content-Security-Policy: solo se cargan estilos, scripts e imágenes
           del propio sitio.
         """
+        if app.config.get("MODO_DEMO"):
+            # La demo no tiene que aparecer en buscadores.
+            resp.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
         resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("X-Frame-Options", "DENY")

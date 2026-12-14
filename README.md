@@ -229,6 +229,33 @@ GitHub Actions con cada cambio.
   gpg -d backup.sql.gz.gpg | gunzip | psql "<cadena de conexión>"
   ```
 
+### Copia de demostración
+
+Como la encuesta real está cerrada, para mostrar el sistema funcionando se usa
+una **copia de demostración**: otro servicio de Render, con su propia base en
+Neon, que corre el mismo código con la variable `MODO_DEMO=1`. En ese modo:
+
+- la encuesta queda en estado "prueba" con cierre el 31/12/2027, así que se
+  puede recorrer completa;
+- todas las páginas muestran el aviso "Versión de demostración" y el sitio pide
+  no ser indexado por buscadores;
+- `preparar-base` crea el usuario del panel con las variables
+  `DEMO_ADMIN_USUARIO` y `DEMO_ADMIN_CLAVE` (mínimo 12 caracteres), porque el
+  plan gratuito de Render no tiene consola.
+
+La demo nunca se conecta a la base real: lo que se carga ahí no forma parte de
+los datos del TFG. Configuración del servicio en Render (plan Free):
+
+| Campo | Valor |
+|-------|-------|
+| Build Command | `pip install -r requirements.txt && flask --app wsgi db upgrade && flask --app wsgi preparar-base` |
+| Start Command | `gunicorn wsgi:app --workers 2 --timeout 30` |
+| Health Check Path | `/salud` |
+| Variables | `DATABASE_URL` (base de la demo), `SECRET_KEY`, `MODO_DEMO=1`, `DEMO_ADMIN_USUARIO`, `DEMO_ADMIN_CLAVE` |
+
+En el plan gratuito el servicio se apaga tras un rato sin uso y tarda cerca de
+un minuto en volver: conviene abrirlo unos minutos antes de mostrarlo.
+
 ## Uso de inteligencia artificial
 
 El desarrollo de este sistema contó con la asistencia de **Claude Code**
