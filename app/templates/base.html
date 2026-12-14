@@ -10,7 +10,9 @@
   <link href="{{ url_for('static', filename='estilos.css') }}" rel="stylesheet">
 </head>
 <body class="{% block clase_body %}{% endblock %}">
-  {% if modo_prueba %}
+  {% if modo_demo %}
+  <div class="aviso-demo text-center small py-1">Versión de demostración: las respuestas que se carguen acá no forman parte del Trabajo Final de Grado.</div>
+  {% elif modo_prueba %}
   <div class="aviso-prueba text-center small py-1">Modo prueba: lo que cargues acá se borra al publicar la encuesta.</div>
   {% endif %}
   <header class="cabecera">

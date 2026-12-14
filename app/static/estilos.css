@@ -19,6 +19,7 @@ main { flex: 1 0 auto; }
 
 /* Cabecera y pie */
 .aviso-prueba { background: #ffd54f; color: #3d2e00; }
+.aviso-demo { background: #b3e5fc; color: #0d2742; font-weight: 600; }
 .cabecera { background: linear-gradient(120deg, #0d2742 0%, var(--tfg-azul) 55%, #1d5a7a 100%); color: #fff; }
 .emblema { width: 2.6rem; height: 2.6rem; flex: none; }
 .cabecera-titulo { font-weight: 700; font-size: 1.1rem; letter-spacing: .01em; }

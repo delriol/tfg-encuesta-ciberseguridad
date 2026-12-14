@@ -25,6 +25,10 @@ ORIGENES = [
 # Lunes 16/11/2026 23:59:59 en Argentina (UTC-3) = 17/11/2026 02:59:59 UTC.
 FECHA_CIERRE = datetime(2026, 11, 17, 2, 59, 59, tzinfo=timezone.utc)
 
+# Solo para la copia de demostración (MODO_DEMO): queda abierta hasta el
+# viernes 31/12/2027 23:59:59 en Argentina = 01/01/2028 02:59:59 UTC.
+FECHA_CIERRE_DEMO = datetime(2028, 1, 1, 2, 59, 59, tzinfo=timezone.utc)
+
 # Opciones que excluyen a las demás de su pregunta: (pregunta, opción).
 # E1 opción 8 = "Ninguno".
 EXCLUYENTES = {("E1", "8")}
@@ -79,16 +83,20 @@ def cargar_catalogo(ruta=RUTA_CATALOGO):
     return len(codigos), Opcion.query.count()
 
 
-def sembrar_base():
+def sembrar_base(demo=False):
     """Carga los orígenes y la fila de configuración, si todavía no existen.
 
     La encuesta arranca en modo prueba (sin fecha de publicación) y con la
     fecha de cierre fijada. Se puede correr varias veces sin duplicar datos.
+
+    demo: True en la copia de demostración, que usa FECHA_CIERRE_DEMO para que
+    el cuestionario se pueda recorrer. La encuesta real no se ve afectada.
     """
     for codigo, nombre in ORIGENES:
         if not Origen.query.filter_by(codigo=codigo).first():
             db.session.add(Origen(codigo=codigo, nombre=nombre))
     if not db.session.get(Configuracion, 1):
-        db.session.add(Configuracion(id=1, fecha_cierre=FECHA_CIERRE, encuesta_abierta=False,
+        db.session.add(Configuracion(id=1, fecha_cierre=FECHA_CIERRE_DEMO if demo else FECHA_CIERRE,
+                                     encuesta_abierta=False,
                                      version_consentimiento="1.0"))
     db.session.commit()

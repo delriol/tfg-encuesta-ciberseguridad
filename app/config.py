@@ -35,6 +35,9 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     PREFERRED_URL_SCHEME = "https"
+    # Copia de demostración (variable MODO_DEMO=1): otra instancia, con su propia
+    # base, para mostrar el sistema sin tocar los datos reales de la encuesta.
+    MODO_DEMO = os.environ.get("MODO_DEMO", "").strip().lower() in ("1", "si", "true")
 
 
 class TestConfig(Config):
@@ -50,3 +53,4 @@ class TestConfig(Config):
     SQLALCHEMY_ENGINE_OPTIONS = {}
     SESSION_COOKIE_SECURE = False
     WTF_CSRF_ENABLED = False
+    MODO_DEMO = False
